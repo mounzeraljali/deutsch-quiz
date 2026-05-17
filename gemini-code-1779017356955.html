@@ -1,748 +1,557 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Deutsch Quiz</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Deutsch Quiz Pro</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
 }
 
-:root {
-  --bg: #0f0e17;
-  --card: #1a1828;
-  --card2: #221f35;
-  --accent: #7c6ff7;
-  --accent2: #c084fc;
-  --green: #34d399;
-  --red: #f87171;
-  --text: #f0eeff;
-  --muted: #9490b5;
-  --border: rgba(124,111,247,0.18);
+:root{
+  --bg:#0f172a;
+  --card:#111827;
+  --card2:#1f2937;
+  --accent:#7c3aed;
+  --accent2:#a855f7;
+  --green:#22c55e;
+  --red:#ef4444;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --border:rgba(168,85,247,0.25);
 }
 
-html, body {
-  height: 100%;
+body{
+  font-family:'Nunito',sans-serif;
+  background:linear-gradient(180deg,#020617,#0f172a);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  padding:20px;
+  overflow-x:hidden;
 }
 
-body {
-  font-family: 'Nunito', sans-serif;
-  background: var(--bg);
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 0;
-  color: var(--text);
-  overflow-x: hidden;
+.bg1,.bg2{
+  position:fixed;
+  border-radius:50%;
+  filter:blur(80px);
+  opacity:.15;
+  z-index:0;
 }
 
-/* ── Background orbs ── */
-.bg-orb {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.18;
-  pointer-events: none;
-  z-index: 0;
-}
-.orb1 { width: 320px; height: 320px; background: var(--accent); top: -80px; left: -80px; }
-.orb2 { width: 250px; height: 250px; background: var(--accent2); bottom: -60px; right: -60px; }
-
-/* ── App shell ── */
-.app {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 480px;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  padding: 20px 16px 32px;
-  gap: 0;
+.bg1{
+  width:300px;
+  height:300px;
+  background:#7c3aed;
+  top:-100px;
+  left:-100px;
 }
 
-/* ── Header ── */
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
+.bg2{
+  width:280px;
+  height:280px;
+  background:#9333ea;
+  bottom:-120px;
+  right:-120px;
 }
 
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: -0.5px;
+.app{
+  width:100%;
+  max-width:520px;
+  position:relative;
+  z-index:2;
 }
 
-.logo .flag { font-size: 22px; }
-
-.streak-badge {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(124,111,247,0.15);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--accent2);
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
 }
 
-/* ── Progress bar ── */
-.progress-wrap {
-  margin-bottom: 24px;
+.logo{
+  font-size:28px;
+  font-weight:900;
 }
 
-.progress-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  margin-bottom: 8px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+.subtitle{
+  color:var(--muted);
+  margin-top:4px;
+  font-size:14px;
 }
 
-.progress-track {
-  height: 6px;
-  background: var(--card2);
-  border-radius: 999px;
-  overflow: hidden;
+.score-box{
+  background:rgba(124,58,237,0.15);
+  border:1px solid var(--border);
+  padding:12px 16px;
+  border-radius:18px;
+  text-align:center;
 }
 
-.progress-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+.score-box span{
+  display:block;
 }
 
-/* ── Card ── */
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  padding: 26px 22px;
-  margin-bottom: 18px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+.score-title{
+  color:var(--muted);
+  font-size:12px;
 }
 
-.question-tag {
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--accent);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.score-value{
+  font-size:24px;
+  font-weight:900;
 }
 
-.question-tag::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  background: var(--accent);
-  border-radius: 50%;
+.card{
+  background:rgba(17,24,39,0.95);
+  border:1px solid var(--border);
+  border-radius:28px;
+  padding:26px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.4);
 }
 
-.question-text {
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1.45;
-  color: var(--text);
+.top-row{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:18px;
+  align-items:center;
 }
 
-/* ── Answer buttons ── */
-.answers {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 16px;
+.category{
+  background:rgba(124,58,237,0.15);
+  color:#c4b5fd;
+  padding:8px 14px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
 }
 
-.answer-btn {
-  width: 100%;
-  padding: 16px 18px;
-  background: var(--card);
-  border: 1.5px solid var(--border);
-  border-radius: 16px;
-  color: var(--text);
-  font-family: 'Nunito', sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  transition: background 0.18s, border-color 0.18s, transform 0.12s;
-  -webkit-tap-highlight-color: transparent;
-  position: relative;
-  overflow: hidden;
+.progress-text{
+  color:var(--muted);
+  font-size:13px;
+  font-weight:700;
 }
 
-.answer-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: white;
-  opacity: 0;
-  transition: opacity 0.15s;
+.progress{
+  width:100%;
+  height:8px;
+  background:#1e293b;
+  border-radius:999px;
+  overflow:hidden;
+  margin-bottom:26px;
 }
 
-.answer-btn:active::after {
-  opacity: 0.04;
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:.3s;
 }
 
-.answer-btn:not(:disabled):hover {
-  background: var(--card2);
-  border-color: var(--accent);
-  transform: translateY(-1px);
+.question{
+  font-size:28px;
+  line-height:1.4;
+  font-weight:900;
+  margin-bottom:26px;
 }
 
-.answer-btn .letter {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--card2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 900;
-  color: var(--muted);
-  border: 1.5px solid transparent;
-  transition: background 0.18s, color 0.18s, border-color 0.18s;
+.answers{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
 }
 
-.answer-btn .answer-label {
-  flex: 1;
-  line-height: 1.3;
+.answer-btn{
+  width:100%;
+  border:none;
+  border-radius:18px;
+  background:#1e293b;
+  color:white;
+  text-align:left;
+  padding:18px;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+  border:2px solid transparent;
 }
 
-/* States */
-.answer-btn.correct {
-  background: rgba(52,211,153,0.12) !important;
-  border-color: var(--green) !important;
-}
-.answer-btn.correct .letter {
-  background: var(--green);
-  color: #0f0e17;
-  border-color: var(--green);
+.answer-btn:hover{
+  transform:translateY(-2px);
+  border-color:#7c3aed;
 }
 
-.answer-btn.wrong {
-  background: rgba(248,113,113,0.12) !important;
-  border-color: var(--red) !important;
-}
-.answer-btn.wrong .letter {
-  background: var(--red);
-  color: #0f0e17;
-  border-color: var(--red);
+.answer-btn.correct{
+  background:rgba(34,197,94,0.15);
+  border-color:#22c55e;
 }
 
-.answer-btn:disabled {
-  cursor: default;
+.answer-btn.wrong{
+  background:rgba(239,68,68,0.15);
+  border-color:#ef4444;
 }
 
-/* ── Feedback box ── */
-.feedback {
-  border-radius: 16px;
-  padding: 16px 18px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.55;
-  display: none;
-  margin-bottom: 16px;
-  border: 1.5px solid transparent;
-  animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+.feedback{
+  margin-top:18px;
+  padding:18px;
+  border-radius:18px;
+  display:none;
+  line-height:1.6;
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
+.feedback.correct{
+  background:rgba(34,197,94,0.12);
+  border:1px solid rgba(34,197,94,0.4);
+  display:block;
 }
 
-.feedback.correct {
-  background: rgba(52,211,153,0.1);
-  border-color: rgba(52,211,153,0.35);
-  color: var(--green);
-  display: block;
+.feedback.wrong{
+  background:rgba(239,68,68,0.12);
+  border:1px solid rgba(239,68,68,0.4);
+  display:block;
 }
 
-.feedback.wrong {
-  background: rgba(248,113,113,0.1);
-  border-color: rgba(248,113,113,0.35);
-  color: #fca5a5;
-  display: block;
+.next-btn,.restart-btn{
+  width:100%;
+  margin-top:22px;
+  border:none;
+  border-radius:18px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:white;
+  padding:18px;
+  font-size:17px;
+  font-weight:900;
+  cursor:pointer;
+  transition:.2s;
 }
 
-.feedback .fb-title {
-  font-size: 15px;
-  font-weight: 900;
-  margin-bottom: 4px;
+.next-btn:hover,.restart-btn:hover{
+  transform:scale(1.02);
 }
 
-/* ── Next button ── */
-.next-btn {
-  width: 100%;
-  padding: 17px;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  border: none;
-  border-radius: 16px;
-  color: white;
-  font-family: 'Nunito', sans-serif;
-  font-size: 16px;
-  font-weight: 900;
-  cursor: pointer;
-  display: none;
-  letter-spacing: 0.3px;
-  box-shadow: 0 4px 20px rgba(124,111,247,0.4);
-  transition: transform 0.15s, box-shadow 0.15s;
-  -webkit-tap-highlight-color: transparent;
+.result-screen{
+  display:none;
+  text-align:center;
 }
 
-.next-btn:active {
-  transform: scale(0.97);
-  box-shadow: 0 2px 10px rgba(124,111,247,0.3);
+.result-emoji{
+  font-size:72px;
+  margin-bottom:20px;
 }
 
-/* ── Result screen ── */
-.result-screen {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  flex: 1;
-  animation: fadeIn 0.4s ease;
+.result-title{
+  font-size:38px;
+  font-weight:900;
+  margin-bottom:10px;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
+.result-message{
+  color:var(--muted);
+  font-size:18px;
+  line-height:1.6;
+  margin-bottom:28px;
 }
 
-.trophy {
-  font-size: 72px;
-  margin-bottom: 12px;
-  filter: drop-shadow(0 0 20px rgba(192,132,252,0.5));
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
 }
 
-.result-score {
-  font-size: 52px;
-  font-weight: 900;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  line-height: 1;
-  margin-bottom: 8px;
+.stat{
+  background:#1e293b;
+  padding:22px;
+  border-radius:20px;
 }
 
-.result-label {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--muted);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  margin-bottom: 18px;
+.stat-number{
+  font-size:34px;
+  font-weight:900;
 }
 
-.result-message {
-  font-size: 22px;
-  font-weight: 900;
-  color: var(--text);
-  margin-bottom: 32px;
-  text-align: center;
+.stat-label{
+  color:var(--muted);
+  margin-top:4px;
 }
 
-.result-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: 100%;
-  margin-bottom: 28px;
+.footer{
+  text-align:center;
+  margin-top:24px;
+  color:var(--muted);
+  font-size:13px;
 }
 
-.stat-box {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 18px 14px;
-  text-align: center;
+@media(max-width:600px){
+  .question{
+    font-size:22px;
+  }
+
+  .card{
+    padding:20px;
+  }
 }
-
-.stat-num {
-  font-size: 28px;
-  font-weight: 900;
-  color: var(--accent2);
-}
-
-.stat-desc {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--muted);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  margin-top: 3px;
-}
-
-.restart-btn {
-  width: 100%;
-  padding: 17px;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  border: none;
-  border-radius: 16px;
-  color: white;
-  font-family: 'Nunito', sans-serif;
-  font-size: 16px;
-  font-weight: 900;
-  cursor: pointer;
-  box-shadow: 0 4px 20px rgba(124,111,247,0.4);
-  transition: transform 0.15s;
-  -webkit-tap-highlight-color: transparent;
-  margin-bottom: 12px;
-}
-
-.restart-btn:active { transform: scale(0.97); }
-
-.quiz-screen { display: flex; flex-direction: column; flex: 1; }
-
-/* ── Shake animation ── */
-@keyframes shake {
-  0%,100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  40% { transform: translateX(6px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-}
-.shake { animation: shake 0.4s ease; }
 </style>
 </head>
 <body>
 
-<div class="bg-orb orb1"></div>
-<div class="bg-orb orb2"></div>
+<div class="bg1"></div>
+<div class="bg2"></div>
 
 <div class="app">
-  <div class="header">
-    <div class="logo">
-      <span class="flag">🇩🇪</span>
-      Deutsch Quiz
-    </div>
-    <div class="streak-badge" id="streakBadge">🔥 <span id="streakNum">0</span></div>
+
+<div class="header">
+  <div>
+    <div class="logo">🇩🇪 Deutsch Quiz</div>
+    <div class="subtitle">Lerne Deutsch spielerisch</div>
   </div>
 
-  <div class="quiz-screen" id="quizScreen">
-    <div class="progress-wrap">
-      <div class="progress-label">
-        <span id="progressText">Frage 1 von ?</span>
-        <span id="progressPercent">0%</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill" style="width:0%"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="question-tag">Frage</div>
-      <div class="question-text" id="questionText">Lädt…</div>
-    </div>
-
-    <div class="answers" id="answers"></div>
-
-    <div class="feedback" id="feedback">
-      <div class="fb-title" id="fbTitle"></div>
-      <div id="fbBody"></div>
-    </div>
-
-    <button class="next-btn" id="nextBtn">Weiter →</button>
-  </div>
-
-  <div class="result-screen" id="resultScreen">
-    <div class="trophy" id="trophy">🏆</div>
-    <div class="result-score" id="resultScore"></div>
-    <div class="result-label">Punkte</div>
-    <div class="result-message" id="resultMsg"></div>
-    <div class="result-stats">
-      <div class="stat-box">
-        <div class="stat-num" id="statCorrect">-</div>
-        <div class="stat-desc">Richtig ✅</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num" id="statWrong">-</div>
-        <div class="stat-desc">Falsch ❌</div>
-      </div>
-    </div>
-    <button class="restart-btn" id="restartBtn">🔄 Nochmal spielen</button>
+  <div class="score-box">
+    <span class="score-title">Punkte</span>
+    <span class="score-value" id="score">0</span>
   </div>
 </div>
 
+<div class="card" id="quizCard">
+
+<div class="top-row">
+  <div class="category" id="category">A1</div>
+  <div class="progress-text" id="progressText">1 / 10</div>
+</div>
+
+<div class="progress">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div class="question" id="question"></div>
+
+<div class="answers" id="answers"></div>
+
+<div class="feedback" id="feedback"></div>
+
+<button class="next-btn" id="nextBtn" style="display:none;">
+Weiter →
+</button>
+
+</div>
+
+<div class="card result-screen" id="resultScreen">
+  <div class="result-emoji" id="resultEmoji">🏆</div>
+  <div class="result-title" id="resultTitle">8 / 10</div>
+  <div class="result-message" id="resultMessage"></div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-number" id="correctCount">0</div>
+      <div class="stat-label">Richtig</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-number" id="wrongCount">0</div>
+      <div class="stat-label">Falsch</div>
+    </div>
+  </div>
+
+  <button class="restart-btn" onclick="restartQuiz()">
+Nochmal spielen 🔄
+</button>
+</div>
+
+<div class="footer">
+Deutsch Quiz Pro • Kostenlos lernen 🚀
+</div>
+
+</div>
+
 <script>
-const ALL_QUESTIONS = [
+const questions = [
   {
-    question: 'Wie heißt du?',
-    answers: ['Ich heiße Anna.', 'Ich bin müde.', 'Ich habe Hunger.', 'Es geht mir gut.'],
-    correct: 0,
-    info: '„Wie heißt du?" fragt nach dem Namen. Die passende Antwort beginnt mit „Ich heiße …".'
+    category:'A1',
+    question:'Wie heißt du?',
+    answers:['Ich heiße Anna','Ich bin müde','Ich habe Hunger','Es geht mir gut'],
+    correct:0,
+    info:'Die richtige Antwort auf „Wie heißt du?“ ist „Ich heiße ...“'
   },
   {
-    question: 'Welches Wort bedeutet das Gegenteil von „groß"?',
-    answers: ['alt', 'klein', 'schnell', 'kalt'],
-    correct: 1,
-    info: 'Groß und klein sind Antonyme (Gegenteile). Wir sagen: „Der Elefant ist groß, die Maus ist klein."'
+    category:'A1',
+    question:'Wie sagt man „Hello“ auf Deutsch?',
+    answers:['Bitte','Hallo','Tschüss','Danke'],
+    correct:1,
+    info:'„Hallo“ bedeutet Hello.'
   },
   {
-    question: 'Wie sagt man „Hello" auf Deutsch?',
-    answers: ['Tschüss', 'Bitte', 'Hallo', 'Danke'],
-    correct: 2,
-    info: '„Hallo" ist die direkte Übersetzung von „Hello". „Tschüss" bedeutet „Bye".'
+    category:'A1',
+    question:'Welcher Artikel passt zu „Tisch“?',
+    answers:['die','das','der','kein'],
+    correct:2,
+    info:'Es heißt: der Tisch.'
   },
   {
-    question: 'Was bedeutet „trotzdem"?',
-    answers: ['deshalb', 'deswegen', 'obwohl', 'dennoch'],
-    correct: 3,
-    info: '„Trotzdem" und „dennoch" sind Synonyme. Beide drücken einen Gegensatz aus: „Es regnete, trotzdem gingen wir spazieren."'
+    category:'A2',
+    question:'Was bedeutet „trotzdem“?',
+    answers:['deshalb','obwohl','dennoch','vielleicht'],
+    correct:2,
+    info:'„Trotzdem“ bedeutet auch „dennoch“.'
   },
   {
-    question: 'Welcher Artikel passt zu „Tisch"?',
-    answers: ['die', 'das', 'der', 'keine'],
-    correct: 2,
-    info: '„Tisch" ist maskulin → der Tisch. Merke: Möbel sind oft maskulin, aber es gibt Ausnahmen (das Sofa, das Bett).'
-  },
-  {
-    question: 'Was bedeutet „Entschuldigung"?',
-    answers: ['Danke', 'Bitte', 'Excuse me / Sorry', 'Auf Wiedersehen'],
-    correct: 2,
-    info: '„Entschuldigung" nutzt man als „Excuse me" (Aufmerksamkeit) oder „Sorry" (Entschuldigung). Der Wortstamm ist „Schuld" (fault/guilt).'
-  },
-  {
-    question: 'Wähle die richtige Konjugation: Ich ___ gerne Kaffee.',
-    answers: ['trinkst', 'trinkt', 'trinke', 'trinken'],
-    correct: 2,
-    info: 'Im Deutschen konjugieren wir das Verb je nach Person: ich trinke, du trinkst, er/sie/es trinkt, wir trinken.'
-  },
-  {
-    question: 'Welches Wort ist ein Nomen (Substantiv)?',
-    answers: ['schnell', 'kaufen', 'Freundschaft', 'schön'],
-    correct: 2,
-    info: 'Nomen (Substantive) werden im Deutschen groß geschrieben. „Freundschaft" ist ein Nomen – man erkennt es am Großbuchstaben und der Endung -schaft.'
-  },
-  {
-    question: 'Was bedeutet „Fernweh"?',
-    answers: ['Heimweh', 'Zahnschmerzen', 'Sehnsucht nach der Ferne', 'Müdigkeit'],
-    correct: 2,
-    info: '„Fernweh" = Sehnsucht nach fernen Ländern (Gegenteil: Heimweh = Sehnsucht nach zuhause). Fern = far, Weh = ache/longing.'
-  },
-  {
-    question: 'Wie bildet man den Plural von „Kind"?',
-    answers: ['Kinds', 'Kinden', 'Kindes', 'Kinder'],
-    correct: 3,
-    info: 'Der Plural von „Kind" ist unregelmäßig: die Kinder. Deutsch hat viele verschiedene Pluralformen – das muss man oft auswendig lernen!'
+    category:'A2',
+    question:'Was ist der Plural von „Kind“?',
+    answers:['Kinds','Kinder','Kinden','Kindes'],
+    correct:1,
+    info:'Der richtige Plural ist „Kinder“.'
   }
 ];
 
-/* ─── Shuffle-Funktion (Fisher-Yates) ─── */
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-/* ─── Session-State (kein Reset beim Aktualisieren) ─── */
-const SESSION_KEY = 'dqz_session_v2';
-
-function loadSession() {
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch(e) {}
-  return null;
-}
-
-function saveSession(state) {
-  try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(state)); } catch(e) {}
-}
-
-function clearSession() {
-  try { sessionStorage.removeItem(SESSION_KEY); } catch(e) {}
-}
-
-/* ─── State ─── */
-let questions = [];
-let current = 0;
+let currentQuestion = 0;
 let score = 0;
 let answered = false;
-let streak = 0;
 
-/* ─── DOM ─── */
-const questionText  = document.getElementById('questionText');
-const answersEl     = document.getElementById('answers');
-const feedback      = document.getElementById('feedback');
-const fbTitle       = document.getElementById('fbTitle');
-const fbBody        = document.getElementById('fbBody');
-const nextBtn       = document.getElementById('nextBtn');
-const progressText  = document.getElementById('progressText');
-const progressPct   = document.getElementById('progressPercent');
-const progressFill  = document.getElementById('progressFill');
-const streakNum     = document.getElementById('streakNum');
-const quizScreen    = document.getElementById('quizScreen');
-const resultScreen  = document.getElementById('resultScreen');
-const restartBtn    = document.getElementById('restartBtn');
+const questionEl = document.getElementById('question');
+const answersEl = document.getElementById('answers');
+const scoreEl = document.getElementById('score');
+const feedbackEl = document.getElementById('feedback');
+const nextBtn = document.getElementById('nextBtn');
+const progressText = document.getElementById('progressText');
+const progressFill = document.getElementById('progressFill');
+const categoryEl = document.getElementById('category');
 
-/* ─── Init ─── */
-function init() {
-  const saved = loadSession();
-
-  if (saved && saved.questions && saved.current < saved.questions.length && !saved.done) {
-    questions = saved.questions;
-    current   = saved.current;
-    score     = saved.score;
-    streak    = saved.streak || 0;
-  } else {
-    questions = shuffle(ALL_QUESTIONS);
-    current   = 0;
-    score     = 0;
-    streak    = 0;
-  }
-
-  streakNum.textContent = streak;
-  renderQuestion();
-}
-
-/* ─── Frage anzeigen ─── */
-function renderQuestion() {
+function loadQuestion(){
   answered = false;
-  feedback.className = 'feedback';
-  feedback.style.display = 'none';
-  nextBtn.style.display = 'none';
 
-  const q = questions[current];
-  const total = questions.length;
-  const pct = Math.round((current / total) * 100);
+  const q = questions[currentQuestion];
 
-  progressText.textContent = `Frage ${current + 1} von ${total}`;
-  progressPct.textContent  = pct + '%';
-  progressFill.style.width = pct + '%';
+  categoryEl.textContent = q.category;
+  questionEl.textContent = q.question;
 
-  questionText.textContent = q.question;
+  progressText.textContent = `${currentQuestion+1} / ${questions.length}`;
+
+  const progress = ((currentQuestion)/questions.length)*100;
+  progressFill.style.width = progress + '%';
+
   answersEl.innerHTML = '';
 
-  const letters = ['A', 'B', 'C', 'D'];
+  feedbackEl.style.display = 'none';
+  feedbackEl.className = 'feedback';
 
-  q.answers.forEach((ans, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'answer-btn';
-    btn.innerHTML = `<span class="letter">${letters[i]}</span><span class="answer-label">${ans}</span>`;
-    btn.addEventListener('click', () => selectAnswer(i, btn));
-    answersEl.appendChild(btn);
+  nextBtn.style.display = 'none';
+
+  q.answers.forEach((answer,index)=>{
+    const button = document.createElement('button');
+    button.className = 'answer-btn';
+    button.textContent = answer;
+
+    button.onclick = ()=>selectAnswer(index,button);
+
+    answersEl.appendChild(button);
   });
-
-  saveSession({ questions, current, score, streak, done: false });
 }
 
-/* ─── Antwort auswählen ─── */
-function selectAnswer(index, btn) {
-  if (answered) return;
+function selectAnswer(index,button){
+  if(answered) return;
+
   answered = true;
 
-  const q = questions[current];
-  const allBtns = answersEl.querySelectorAll('.answer-btn');
-  allBtns.forEach(b => b.disabled = true);
+  const q = questions[currentQuestion];
 
-  if (index === q.correct) {
-    btn.classList.add('correct');
+  const allButtons = document.querySelectorAll('.answer-btn');
+
+  allButtons.forEach(btn=>btn.disabled=true);
+
+  if(index===q.correct){
+    button.classList.add('correct');
     score++;
-    streak++;
-    streakNum.textContent = streak;
+    scoreEl.textContent = score;
 
-    feedback.className = 'feedback correct';
-    fbTitle.textContent = '✅ Richtig!';
-    fbBody.textContent  = q.info;
-  } else {
-    btn.classList.add('wrong');
-    btn.classList.add('shake');
-    allBtns[q.correct].classList.add('correct');
-    streak = 0;
-    streakNum.textContent = streak;
+    feedbackEl.classList.add('correct');
+    feedbackEl.innerHTML = `✅ Richtig!<br><br>${q.info}`;
+  }
+  else{
+    button.classList.add('wrong');
+    allButtons[q.correct].classList.add('correct');
 
-    feedback.className = 'feedback wrong';
-    fbTitle.textContent = '❌ Leider falsch!';
-    fbBody.textContent  = `Die richtige Antwort: „${q.answers[q.correct]}" – ${q.info}`;
+    feedbackEl.classList.add('wrong');
+    feedbackEl.innerHTML = `❌ Falsch!<br><br>${q.info}`;
   }
 
+  feedbackEl.style.display = 'block';
+
   nextBtn.style.display = 'block';
-  nextBtn.textContent = current + 1 < questions.length ? 'Weiter →' : 'Ergebnis anzeigen 🎉';
 }
 
-/* ─── Weiter ─── */
-nextBtn.addEventListener('click', () => {
-  current++;
-  if (current < questions.length) {
-    saveSession({ questions, current, score, streak, done: false });
-    renderQuestion();
-  } else {
-    saveSession({ questions, current, score, streak, done: true });
+nextBtn.addEventListener('click',()=>{
+  currentQuestion++;
+
+  if(currentQuestion<questions.length){
+    loadQuestion();
+  }
+  else{
     showResult();
   }
 });
 
-/* ─── Ergebnis ─── */
-function showResult() {
-  quizScreen.style.display  = 'none';
-  resultScreen.style.display = 'flex';
+function showResult(){
+  document.getElementById('quizCard').style.display='none';
+  document.getElementById('resultScreen').style.display='block';
 
-  const total = questions.length;
-  const pct   = Math.round((score / total) * 100);
+  document.getElementById('resultTitle').textContent = `${score} / ${questions.length}`;
 
-  document.getElementById('resultScore').textContent = `${score}/${total}`;
-  document.getElementById('statCorrect').textContent = score;
-  document.getElementById('statWrong').textContent   = total - score;
+  document.getElementById('correctCount').textContent = score;
+  document.getElementById('wrongCount').textContent = questions.length-score;
 
-  let emoji, msg;
-  if (pct === 100) { emoji = '🏆'; msg = 'Perfekt! Du bist ein Deutsch-Profi! 🎉'; }
-  else if (pct >= 70) { emoji = '🌟'; msg = 'Sehr gut gemacht! Weiter so! 👍'; }
-  else if (pct >= 40) { emoji = '📖'; msg = 'Gut versucht – üb weiter und du schaffst es!'; }
-  else               { emoji = '💪'; msg = 'Nicht aufgeben – jede Übung bringt dich weiter!'; }
+  const percent = (score/questions.length)*100;
 
-  document.getElementById('trophy').textContent  = emoji;
-  document.getElementById('resultMsg').textContent = msg;
+  let message='';
+  let emoji='';
+
+  if(percent===100){
+    emoji='🏆';
+    message='Perfekt! Du bist ein Deutsch-Profi!';
+  }
+  else if(percent>=70){
+    emoji='🌟';
+    message='Sehr gut gemacht!';
+  }
+  else if(percent>=40){
+    emoji='📚';
+    message='Gut gemacht — weiter üben!';
+  }
+  else{
+    emoji='💪';
+    message='Nicht aufgeben — du schaffst das!';
+  }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultMessage').textContent = message;
 }
 
-/* ─── Neustart ─── */
-restartBtn.addEventListener('click', () => {
-  clearSession();
-  questions = shuffle(ALL_QUESTIONS);
-  current   = 0;
-  score     = 0;
-  streak    = 0;
-  streakNum.textContent = 0;
-  quizScreen.style.display   = 'flex';
-  resultScreen.style.display = 'none';
-  renderQuestion();
-});
+function restartQuiz(){
+  currentQuestion = 0;
+  score = 0;
 
-/* ─── Start ─── */
-init();
+  scoreEl.textContent = 0;
+
+  document.getElementById('quizCard').style.display='block';
+  document.getElementById('resultScreen').style.display='none';
+
+  loadQuestion();
+}
+
+loadQuestion();
 </script>
+
 </body>
 </html>
+
+
+
+
+
